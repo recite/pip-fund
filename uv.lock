@@ -736,7 +736,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "packaging", specifier = ">=26.1" },
-    { name = "pyyaml", marker = "extra == 'github'", specifier = ">=6.0" },
+    { name = "pyyaml", marker = "extra == 'github'", specifier = ">=6.0.2" },
     { name = "requests", specifier = ">=2.32.2" },
 ]
 provides-extras = ["github"]
@@ -748,7 +748,7 @@ dev = [
     { name = "pyright", specifier = ">=1.1.390" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-cov", specifier = ">=6" },
-    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "pyyaml", specifier = ">=6.0.2" },
     { name = "ruff", specifier = ">=0.14" },
     { name = "twine", specifier = ">=7.0" },
     { name = "types-pyyaml", specifier = ">=6.0" },
@@ -764,7 +764,7 @@ docs = [
 test = [
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-cov", specifier = ">=6" },
-    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "pyyaml", specifier = ">=6.0.2" },
 ]
 
 [[package]]

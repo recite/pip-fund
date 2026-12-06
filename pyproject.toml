@@ -55,7 +55,7 @@ pip-fund = "pip_fund.cli:cli"
 
 [project.optional-dependencies]
 github = [
-    "PyYAML>=6.0"
+    "PyYAML>=6.0.2"
 ]
 
 [dependency-groups]
@@ -72,7 +72,7 @@ dev = [
 test = [
     "pytest>=8",
     "pytest-cov>=6",
-    "PyYAML>=6.0",
+    "PyYAML>=6.0.2",
 ]
 docs = ["sphinx>=8", "furo", "myst-parser", "sphinx-copybutton", "py-canon @ git+https://github.com/gojiplus/py-canon@v1"]
 
