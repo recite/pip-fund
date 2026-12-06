@@ -7,7 +7,7 @@ name = "pip-fund"
 version = "0.2.1"
 description = "Find funding links for installed Python packages and their dependencies"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
@@ -31,7 +31,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -56,7 +55,7 @@ pip-fund = "pip_fund.cli:cli"
 
 [project.optional-dependencies]
 github = [
-    "PyYAML>=6.0"
+    "PyYAML>=6.0.2"
 ]
 
 [dependency-groups]
@@ -73,13 +72,13 @@ dev = [
 test = [
     "pytest>=8",
     "pytest-cov>=6",
-    "PyYAML>=6.0",
+    "PyYAML>=6.0.2",
 ]
 docs = ["sphinx>=8", "furo", "myst-parser", "sphinx-copybutton", "py-canon @ git+https://github.com/gojiplus/py-canon@v1"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py313"
 
 [tool.ruff.lint]
 external = ["DOC"]
@@ -123,9 +122,6 @@ check-return-types = false
 check-class-attributes = false
 allow-init-docstring = true
 exclude = '\.venv|tests|docs'
-
-[tool.uv.dependency-groups]
-docs = { requires-python = ">=3.13" }
 
 [tool.uv.build-backend]
 module-name = "pip_fund"
