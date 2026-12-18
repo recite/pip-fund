@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "pip-fund"
 version = "0.2.1"
-description = "Find funding links for installed Python packages and their dependencies"
+description = "Find funding links for the Python packages you depend on, like npm fund"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
@@ -49,6 +49,7 @@ Repository = "https://github.com/recite/pip-fund.git"
 Documentation = "https://github.com/recite/pip-fund#readme"
 "Bug Tracker" = "https://github.com/recite/pip-fund/issues"
 Funding = "https://github.com/sponsors/soodoku"
+Changelog = "https://github.com/recite/pip-fund/blob/main/CHANGELOG.md"
 
 [project.scripts]
 pip-fund = "pip_fund.cli:cli"
