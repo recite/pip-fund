@@ -1,4 +1,4 @@
-# pip-fund
+# pip-fund: find funding links for the Python packages you depend on
 
 [![PyPI version](https://img.shields.io/pypi/v/pip-fund.svg)](https://pypi.org/project/pip-fund/)
 [![Python versions](https://img.shields.io/pypi/pyversions/pip-fund.svg)](https://pypi.org/project/pip-fund/)
