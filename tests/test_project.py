@@ -163,6 +163,38 @@ def test_activates_dependency_extras() -> None:
     assert {package.name for package in graph.packages} == {"Alpha", "Bravo", "Core"}
 
 
+@pytest.mark.parametrize("roots", [("Alpha", "Alpha[x]"), ("Alpha[x]", "Alpha")])
+def test_extra_expansion_reports_each_requirement_once(roots: tuple[str, str]) -> None:
+    graph = resolve_installed_graph(
+        load_requirements(*roots, "Delta"),
+        distributions=[
+            fake_distribution(
+                "Alpha",
+                requires=["Bravo>=2", "Bravo<1", "Charlie; extra == 'x'", "bad @"],
+            ),
+            fake_distribution("Bravo"),
+            fake_distribution("Charlie"),
+            fake_distribution("Delta", requires=["Bravo>=2"]),
+        ],
+    )
+
+    assert [package.name for package in graph.packages] == [
+        "Alpha",
+        "Delta",
+        "Bravo",
+        "Charlie",
+    ]
+    assert graph.packages[2].parents == ("Alpha", "Delta")
+    invalid = [f.message for f in graph.failures if f.package == "Alpha"]
+    assert len(invalid) == 1
+    assert "invalid Requires-Dist" in invalid[0]
+    assert sorted(f.message for f in graph.failures if f.package == "Bravo") == [
+        "installed version 1.0 does not satisfy <1",
+        "installed version 1.0 does not satisfy >=2",
+        "installed version 1.0 does not satisfy >=2",
+    ]
+
+
 def test_reports_missing_and_incompatible_packages() -> None:
     graph = resolve_installed_graph(
         load_requirements("Alpha>=2", "Missing"),

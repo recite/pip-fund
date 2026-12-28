@@ -250,6 +250,7 @@ def resolve_installed_graph(
     )
     states: dict[str, _NodeState] = {}
     failures: list[Failure] = []
+    conflicts: set[tuple[str | None, Requirement]] = set()
 
     while queue:
         requirement, parent, depth = queue.popleft()
@@ -298,9 +299,15 @@ def resolve_installed_graph(
                 )
             continue
 
-        if requirement.specifier and not requirement.specifier.contains(
-            distribution.version, prereleases=True
+        # An extra or a shorter path may revisit the same dependency.
+        if (
+            requirement.specifier
+            and (parent, requirement) not in conflicts
+            and not requirement.specifier.contains(
+                distribution.version, prereleases=True
+            )
         ):
+            conflicts.add((parent, requirement))
             failures.append(
                 Failure(
                     package=display_name,
@@ -319,7 +326,6 @@ def resolve_installed_graph(
         should_expand = not state.expanded_base or bool(new_extras) or shorter_path
         if not should_expand:
             continue
-        state.expanded_base = True
         state.expanded_extras.update(new_extras)
         state.expanded_depth = state.depth
 
@@ -327,6 +333,8 @@ def resolve_installed_graph(
             try:
                 child = Requirement(raw_child)
             except InvalidRequirement as error:
+                if state.expanded_base:
+                    continue
                 failures.append(
                     Failure(
                         package=display_name,
@@ -337,6 +345,8 @@ def resolve_installed_graph(
                 continue
             if _marker_applies(child, state.extras, environment):
                 queue.append((child, display_name, state.depth + 1))
+
+        state.expanded_base = True
 
     packages = tuple(
         sorted(
