@@ -250,6 +250,7 @@ def resolve_installed_graph(
     )
     states: dict[str, _NodeState] = {}
     failures: list[Failure] = []
+    conflicts: set[tuple[str | None, Requirement]] = set()
 
     while queue:
         requirement, parent, depth = queue.popleft()
@@ -257,13 +258,16 @@ def resolve_installed_graph(
             continue
         key = str(canonicalize_name(requirement.name))
         distribution = index.get(key)
-        version = distribution.version if distribution is not None else None
+        version = (
+            distribution.metadata.get("Version") if distribution is not None else None
+        )
         display_name = (
             distribution.metadata["Name"]
             if distribution is not None
             else requirement.name
         )
 
+        first_visit = key not in states
         state = states.get(key)
         if state is None:
             state = _NodeState(
@@ -284,11 +288,7 @@ def resolve_installed_graph(
             state.parents.add(parent)
 
         if distribution is None:
-            if not any(
-                failure.package == requirement.name
-                and failure.message == "package is not installed"
-                for failure in failures
-            ):
+            if first_visit:
                 failures.append(
                     Failure(
                         package=requirement.name,
@@ -298,16 +298,22 @@ def resolve_installed_graph(
                 )
             continue
 
-        if requirement.specifier and not requirement.specifier.contains(
-            distribution.version, prereleases=True
+        specifier = requirement.specifier
+        # An extra or a shorter path may revisit the same dependency.
+        if (
+            specifier
+            and (parent, requirement) not in conflicts
+            and (not version or not specifier.contains(version, prereleases=True))
         ):
+            conflicts.add((parent, requirement))
             failures.append(
                 Failure(
                     package=display_name,
                     source="graph",
                     message=(
-                        f"installed version {distribution.version} does not satisfy "
-                        f"{requirement.specifier}"
+                        f"installed version {version} does not satisfy {specifier}"
+                        if version
+                        else f"missing installed version for {specifier}"
                     ),
                 )
             )
@@ -319,7 +325,6 @@ def resolve_installed_graph(
         should_expand = not state.expanded_base or bool(new_extras) or shorter_path
         if not should_expand:
             continue
-        state.expanded_base = True
         state.expanded_extras.update(new_extras)
         state.expanded_depth = state.depth
 
@@ -327,6 +332,8 @@ def resolve_installed_graph(
             try:
                 child = Requirement(raw_child)
             except InvalidRequirement as error:
+                if state.expanded_base:
+                    continue
                 failures.append(
                     Failure(
                         package=display_name,
@@ -337,6 +344,8 @@ def resolve_installed_graph(
                 continue
             if _marker_applies(child, state.extras, environment):
                 queue.append((child, display_name, state.depth + 1))
+
+        state.expanded_base = True
 
     packages = tuple(
         sorted(
@@ -366,7 +375,7 @@ def installed_environment(
             (
                 Package(
                     name=distribution.metadata["Name"],
-                    version=distribution.version,
+                    version=distribution.metadata.get("Version"),
                     direct=None,
                     depth=None,
                 )
