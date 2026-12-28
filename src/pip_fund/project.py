@@ -258,7 +258,9 @@ def resolve_installed_graph(
             continue
         key = str(canonicalize_name(requirement.name))
         distribution = index.get(key)
-        version = distribution.version if distribution is not None else None
+        version = (
+            distribution.metadata.get("Version") if distribution is not None else None
+        )
         display_name = (
             distribution.metadata["Name"]
             if distribution is not None
@@ -296,13 +298,12 @@ def resolve_installed_graph(
                 )
             continue
 
+        specifier = requirement.specifier
         # An extra or a shorter path may revisit the same dependency.
         if (
-            requirement.specifier
+            specifier
             and (parent, requirement) not in conflicts
-            and not requirement.specifier.contains(
-                distribution.version, prereleases=True
-            )
+            and (not version or not specifier.contains(version, prereleases=True))
         ):
             conflicts.add((parent, requirement))
             failures.append(
@@ -310,8 +311,9 @@ def resolve_installed_graph(
                     package=display_name,
                     source="graph",
                     message=(
-                        f"installed version {distribution.version} does not satisfy "
-                        f"{requirement.specifier}"
+                        f"installed version {version} does not satisfy {specifier}"
+                        if version
+                        else f"missing installed version for {specifier}"
                     ),
                 )
             )
@@ -373,7 +375,7 @@ def installed_environment(
             (
                 Package(
                     name=distribution.metadata["Name"],
-                    version=distribution.version,
+                    version=distribution.metadata.get("Version"),
                     direct=None,
                     depth=None,
                 )

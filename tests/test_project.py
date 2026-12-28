@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from pip_fund.environment import MetadataDistribution
 from pip_fund.project import (
     ProjectError,
     installed_environment,
@@ -206,6 +207,17 @@ def test_reports_one_missing_package_for_name_variants() -> None:
 
     assert graph.packages[2].parents == ("Alpha", "Delta")
     assert [failure.package for failure in graph.failures] == ["Foo-Bar"]
+
+
+def test_reports_missing_version_for_constrained_dependency() -> None:
+    graph = resolve_installed_graph(
+        load_requirements("Alpha>=2"),
+        distributions=[MetadataDistribution("Metadata-Version: 2.1\nName: Alpha\n")],
+    )
+
+    assert len(graph.failures) == 1
+    assert graph.failures[0].package == "Alpha"
+    assert "missing installed version" in graph.failures[0].message
 
 
 def test_reports_missing_and_incompatible_packages() -> None:
