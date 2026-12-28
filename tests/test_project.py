@@ -195,6 +195,19 @@ def test_extra_expansion_reports_each_requirement_once(roots: tuple[str, str]) -
     ]
 
 
+def test_reports_one_missing_package_for_name_variants() -> None:
+    graph = resolve_installed_graph(
+        load_requirements("Alpha", "Delta"),
+        distributions=[
+            fake_distribution("Alpha", requires=["Foo-Bar"]),
+            fake_distribution("Delta", requires=["foo_bar"]),
+        ],
+    )
+
+    assert graph.packages[2].parents == ("Alpha", "Delta")
+    assert [failure.package for failure in graph.failures] == ["Foo-Bar"]
+
+
 def test_reports_missing_and_incompatible_packages() -> None:
     graph = resolve_installed_graph(
         load_requirements("Alpha>=2", "Missing"),

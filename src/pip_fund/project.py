@@ -265,6 +265,7 @@ def resolve_installed_graph(
             else requirement.name
         )
 
+        first_visit = key not in states
         state = states.get(key)
         if state is None:
             state = _NodeState(
@@ -285,11 +286,7 @@ def resolve_installed_graph(
             state.parents.add(parent)
 
         if distribution is None:
-            if not any(
-                failure.package == requirement.name
-                and failure.message == "package is not installed"
-                for failure in failures
-            ):
+            if first_visit:
                 failures.append(
                     Failure(
                         package=requirement.name,
