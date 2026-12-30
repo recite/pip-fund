@@ -46,7 +46,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/recite/pip-fund"
 Repository = "https://github.com/recite/pip-fund.git"
-Documentation = "https://github.com/recite/pip-fund#readme"
+Documentation = "https://recite.github.io/pip-fund/"
 "Bug Tracker" = "https://github.com/recite/pip-fund/issues"
 Funding = "https://github.com/sponsors/soodoku"
 Changelog = "https://github.com/recite/pip-fund/blob/main/CHANGELOG.md"
