@@ -154,7 +154,7 @@ Python API have changed. The default remains an environment scan.
 
 ## Development
 
-The package and its documentation tooling require Python 3.13 or newer.
+The package and its documentation tooling require Python 3.14 or newer.
 
 ```console
 uv sync --all-groups --all-extras
