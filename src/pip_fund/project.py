@@ -220,14 +220,27 @@ def _marker_applies(
     return False
 
 
-def _distribution_index(
+def distribution_index(
     distributions: Iterable[metadata.Distribution] | None,
 ) -> dict[str, metadata.Distribution]:
+    """Index installed distributions that have both a name and a version.
+
+    Args:
+        distributions: A snapshot, or None for the current interpreter.
+
+    Returns:
+        Distributions keyed by normalized package name.
+    """
     selected = metadata.distributions() if distributions is None else distributions
     index: dict[str, metadata.Distribution] = {}
     for distribution in selected:
-        name = distribution.metadata["Name"]
-        if name:
+        try:
+            fields = distribution.metadata
+        except FileNotFoundError:
+            # An interrupted uninstall can leave an empty dist-info directory.
+            continue
+        name = next(iter(fields.get_all("Name") or []), None)
+        if name and any(fields.get_all("Version") or []):
             index[str(canonicalize_name(name))] = distribution
     return index
 
@@ -244,7 +257,7 @@ def resolve_installed_graph(
         if marker_environment is None
         else marker_environment
     )
-    index = _distribution_index(distributions)
+    index = distribution_index(distributions)
     queue: deque[tuple[Requirement, str | None, int]] = deque(
         (requirement, None, 0) for requirement in roots
     )
@@ -360,7 +373,7 @@ def installed_environment(
     *, distributions: Iterable[metadata.Distribution] | None = None
 ) -> tuple[Package, ...]:
     """Return every installed distribution for explicit environment audits."""
-    index = _distribution_index(distributions)
+    index = distribution_index(distributions)
     return tuple(
         sorted(
             (
