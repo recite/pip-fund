@@ -222,11 +222,13 @@ def _marker_applies(
 
 def distribution_index(
     distributions: Iterable[metadata.Distribution] | None,
+    failures: list[Failure] | None = None,
 ) -> dict[str, metadata.Distribution]:
     """Index installed distributions that have both a name and a version.
 
     Args:
         distributions: A snapshot, or None for the current interpreter.
+        failures: Collect incomplete metadata during full scans.
 
     Returns:
         Distributions keyed by normalized package name.
@@ -238,10 +240,16 @@ def distribution_index(
             fields = distribution.metadata
         except FileNotFoundError:
             # An interrupted uninstall can leave an empty dist-info directory.
-            continue
-        name = next(iter(fields.get_all("Name") or []), None)
-        if name and any(fields.get_all("Version") or []):
-            index[str(canonicalize_name(name))] = distribution
+            fields = None
+        name = next(iter(fields.get_all("Name") or []), None) if fields else None
+        if fields and name and any(fields.get_all("Version") or []):
+            # Match the interpreter's search order when a virtual environment
+            # also exposes system packages.
+            index.setdefault(str(canonicalize_name(name)), distribution)
+        elif failures is not None:
+            failures.append(
+                Failure(name, "metadata", "missing package name or version")
+            )
     return index
 
 
@@ -370,10 +378,20 @@ def resolve_installed_graph(
 
 
 def installed_environment(
-    *, distributions: Iterable[metadata.Distribution] | None = None
+    *,
+    distributions: Iterable[metadata.Distribution] | None = None,
+    failures: list[Failure] | None = None,
 ) -> tuple[Package, ...]:
-    """Return every installed distribution for explicit environment audits."""
-    index = distribution_index(distributions)
+    """Return installed distributions for an explicit environment audit.
+
+    Args:
+        distributions: A snapshot, or None for the current interpreter.
+        failures: Collect diagnostics for incomplete metadata.
+
+    Returns:
+        Installed packages in alphabetical order.
+    """
+    index = distribution_index(distributions, failures)
     return tuple(
         sorted(
             (

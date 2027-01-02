@@ -241,3 +241,10 @@ def test_incomplete_metadata_does_not_hide_healthy_packages(broken: str) -> None
     packages = installed_environment(distributions=distributions)
     assert [package.name for package in packages] == ["healthy"]
     FundingDiscovery().discover(packages, distributions=distributions)
+
+
+def test_first_installed_copy_wins() -> None:
+    packages = installed_environment(
+        distributions=[fake_distribution("Alpha", "2"), fake_distribution("alpha", "1")]
+    )
+    assert [package.version for package in packages] == ["2"]
