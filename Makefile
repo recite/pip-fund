@@ -59,7 +59,7 @@ conformance: ## Check py-canon conformance
 
 ci-docker: ## Run CI in a standard Python container
 	docker run --rm -v "$(CURDIR):/src:ro" python:3.14-slim sh -ec '\
-	    apt-get update -qq && apt-get install -y --no-install-recommends git make; \
+	    apt-get update -qq && apt-get install -y --no-install-recommends git make nodejs; \
 	    pip install uv; \
 	    mkdir /work && cp -R /src/. /work/ && cd /work; \
 	    uv sync --locked --all-groups --all-extras; \
