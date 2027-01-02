@@ -61,13 +61,13 @@ github = [
 
 [dependency-groups]
 dev = [
-    "ruff>=0.17.7",
+    "ruff>=0.17.8",
     "pre-commit>=4",
     "types-PyYAML>=6.0",
     "types-requests>=2.33.0.20261006",
     "twine>=7.0",
     "pyright>=1.1.390",
-    "pydoclint>=0.11.0",
+    "pydoclint>=0.12.1",
     { include-group = "test" },
 ]
 test = [
