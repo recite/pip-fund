@@ -101,7 +101,7 @@ pip-fund --strict
 pip-fund requests --remote --github --open
 ```
 
-`--strict` exits with status 1 when missing dependencies, incompatible versions,
+`--strict` exits with status 1 when incomplete package metadata, missing dependencies, incompatible versions,
 or lookup errors make the report incomplete. Invalid arguments or an unavailable
 target interpreter exit with status 2. A package without a funding declaration
 is not an error.

@@ -183,3 +183,13 @@ def test_strict_scan_reports_incomplete_metadata(
     status = cli.main(["--python", str(executable), "--strict", "--format", "json"])
     assert status == 1
     assert json.loads(capsys.readouterr().out)["issues"][0]["source"] == "metadata"
+
+
+def test_scan_reads_single_file_distribution_metadata(
+    capsys: pytest.CaptureFixture[str], target_environment: tuple[Path, Path]
+) -> None:
+    root, executable = target_environment
+    site = next(root.rglob("alpha-1.0.dist-info")).parent
+    (site / "demo-1.0.egg-info").write_text("Name: demo\nVersion: 1.0\n")
+    status = cli.main(["--python", str(executable), "--strict", "demo"])
+    assert status == 0, capsys.readouterr().out

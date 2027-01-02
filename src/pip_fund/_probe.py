@@ -29,7 +29,10 @@ def snapshot() -> dict[str, object]:
         "sys_platform": sys.platform,
     }
     distributions = [
-        distribution.read_text("METADATA") or distribution.read_text("PKG-INFO") or ""
+        distribution.read_text("METADATA")
+        or distribution.read_text("PKG-INFO")
+        or distribution.read_text("")
+        or ""
         for distribution in metadata.distributions()
     ]
     return {
