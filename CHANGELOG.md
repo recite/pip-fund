@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.3.0 - 2027-01-02
+
+### Changed
+
+- Require Python 3.14 or newer and test Python 3.14 and 3.15.
+- Require packaging 26.1, requests 2.32.2 and PyYAML 6.0.2 or newer.
+- Skip incomplete distribution metadata so one missing file, package name
+  or version cannot stop a scan of the other installed packages. Full scans
+  report skipped entries and return a failure status with `--strict`.
+- Use the first installed copy of each package in interpreter search order.
+- Run local CI in the standard Python 3.14 slim image with Git and Make.
+
 ## 0.2.1 - 2026-10-17
 
 ### Fixed

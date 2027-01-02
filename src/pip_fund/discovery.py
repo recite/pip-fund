@@ -6,7 +6,6 @@ import base64
 import binascii
 import re
 import string
-from importlib import metadata
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
 
@@ -14,9 +13,11 @@ import requests
 from packaging.utils import canonicalize_name
 
 from pip_fund.models import Failure, FundingRecord, FundingSource, Package
+from pip_fund.project import distribution_index
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
+    from importlib import metadata
 
 try:
     import yaml
@@ -232,12 +233,7 @@ class FundingDiscovery:
         distributions: Iterable[metadata.Distribution] | None = None,
     ) -> tuple[tuple[FundingRecord, ...], tuple[Failure, ...]]:
         """Discover funding records for each selected package."""
-        selected = metadata.distributions() if distributions is None else distributions
-        index = {
-            str(canonicalize_name(distribution.metadata["Name"])): distribution
-            for distribution in selected
-            if distribution.metadata["Name"]
-        }
+        index = distribution_index(distributions)
         records: list[FundingRecord] = []
         failures: list[Failure] = []
 

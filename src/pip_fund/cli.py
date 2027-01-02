@@ -116,7 +116,11 @@ def create_report(arguments: argparse.Namespace) -> Report:
     environment = inspect_environment(interpreter)
     distributions = environment.distributions
     if requirements is None:
-        packages = installed_environment(distributions=distributions)
+        incomplete: list[Failure] = []
+        packages = installed_environment(
+            distributions=distributions, failures=incomplete
+        )
+        graph_failures = tuple(incomplete)
     else:
         graph = resolve_installed_graph(
             requirements,

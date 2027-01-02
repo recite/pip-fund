@@ -58,4 +58,9 @@ conformance: ## Check py-canon conformance
 	uvx preen check --strict
 
 ci-docker: ## Run CI in a standard Python container
-	docker run --rm -v "$(CURDIR):/work" -w /work python:3.14-slim sh -c 'pip install uv && UV_PROJECT_ENVIRONMENT=/tmp/pip-fund-env uv sync --all-groups --all-extras && UV_PROJECT_ENVIRONMENT=/tmp/pip-fund-env make ci'
+	docker run --rm -v "$(CURDIR):/src:ro" python:3.14-slim sh -ec '\
+	    apt-get update -qq && apt-get install -y --no-install-recommends git make nodejs; \
+	    pip install uv; \
+	    mkdir /work && cp -R /src/. /work/ && cd /work; \
+	    uv sync --locked --all-groups --all-extras; \
+	    make ci'
