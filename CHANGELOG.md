@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.3.0 - 2027-01-02
+
+### Changed
+
+- Require Python 3.14 or newer and test Python 3.14 and 3.15.
+- Read the first Home-page entry when installed package metadata contains
+  multiple entries. Packages without a Home-page entry still work.
+- Run local CI in the standard Python 3.14 slim image with Git and Make.
+
 ## 0.2.1 - 2026-10-17
 
 ### Fixed

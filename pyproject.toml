@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "pip-fund"
-version = "0.2.1"
+version = "0.3.0"
 description = "Find funding links for the Python packages you depend on, like npm fund"
 readme = "README.md"
 requires-python = ">=3.14"
